@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中1数学：比例・反比例・どちらでもない 見極めマスター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f0f7ff;
+    }
+    /* 分数表示用スタイル */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.85em;
+      line-height: 1.1;
+      margin: 0 0.15em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.25em 0.1em;
+    }
+    .frac > span:last-child {
+      padding: 0.1em 0.25em 0;
+    }
+    /* 選択肢ボタンの押し心地 */
+    .choice-btn {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    /* 解説エリアのアニメーション */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-200">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-blue-100 shadow-sm sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="bg-blue-600 text-white text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg shadow-sm">中1数学</span>
+        <h1 class="text-base sm:text-xl font-extrabold text-slate-800 tracking-tight">
+          比例・反比例・どちらでもない 見極めマスター
+        </h1>
+      </div>
+      <button id="home-btn" onclick="confirmReturnStart()" class="hidden text-xs sm:text-sm font-bold text-slate-500 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition">
+        最初の画面へ
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl">
+
+      <!-- ==================== 1. スタート画面 ==================== -->
+      <section id="start-screen" class="bg-white rounded-3xl shadow-lg border border-blue-100 p-6 sm:p-10">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center px-4 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs sm:text-sm font-bold mb-3">
+            全50問ストック搭載 ／ 1コース20問出題
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-3">
+            比例・反比例・どちらでもない<br class="sm:hidden">見極めマスター
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            同じ場面でも「何を <i>x</i> にし、何を <i>y</i> にするか」で関係は変わります。<br class="hidden sm:inline">
+            単語の暗記に頼らず、<i>x</i> と <i>y</i> の関係や式を見抜いて3択から選ぼう！
+          </p>
+        </div>
+
+        <!-- 設定選択エリア -->
+        <div class="max-w-2xl mx-auto space-y-6 mb-8">
+          <!-- ① 出題方法の選択 -->
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+            <div class="text-sm font-extrabold text-slate-700 mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">1</span>
+              <span>出題方法を選ぶ（全20問コース）</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" id="opt-mode-order" onclick="selectMode('order')"
+                class="p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-blue-50 border-blue-600 text-blue-900 shadow-xs">
+                <div>
+                  <div class="font-extrabold text-base">順番通り（No.1〜20）</div>
+                  <div class="text-xs text-blue-700 mt-0.5">同じ題材の違いを比較しながら学べる</div>
+                </div>
+                <span class="check-mark text-blue-600 font-black text-lg">✔</span>
+              </button>
+
+              <button type="button" id="opt-mode-random" onclick="selectMode('random')"
+                class="p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-slate-200 text-slate-700 hover:border-blue-300">
+                <div>
+                  <div class="font-extrabold text-base">ランダム（全50問から20問）</div>
+                  <div class="text-xs text-slate-500 mt-0.5">50問のストックから毎回ランダム出題</div>
+                </div>
+                <span class="check-mark hidden text-blue-600 font-black text-lg">✔</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ② 制限時間の選択 -->
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+            <div class="text-sm font-extrabold text-slate-700 mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">2</span>
+              <span>1問あたりの制限時間を選ぶ</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <button type="button" id="opt-time-0" onclick="selectTime(0)"
+                class="p-3 rounded-xl border-2 text-center transition bg-blue-50 border-blue-600 text-blue-900 font-extrabold text-sm sm:text-base shadow-xs">
+                制限なし
+              </button>
+              <button type="button" id="opt-time-30" onclick="selectTime(30)"
+                class="p-3 rounded-xl border-2 text-center transition bg-white border-slate-200 text-slate-700 hover:border-blue-300 font-extrabold text-sm sm:text-base">
+                1問 30秒
+              </button>
+              <button type="button" id="opt-time-20" onclick="selectTime(20)"
+                class="p-3 rounded-xl border-2 text-center transition bg-white border-slate-200 text-slate-700 hover:border-blue-300 font-extrabold text-sm sm:text-base">
+                1問 20秒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- スタートボタン -->
+        <div class="text-center">
+          <button onclick="startQuiz()"
+            class="w-full sm:w-80 py-4 px-8 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black text-xl rounded-2xl shadow-lg hover:shadow-xl transition inline-flex items-center justify-center gap-2">
+            <span>スタート！</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 2. クイズ画面 ==================== -->
+      <section id="quiz-screen" class="hidden space-y-4 sm:space-y-5">
+        <!-- ステータス＆タイマーバー -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:px-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-base sm:text-lg font-black text-slate-800">
+                第 <span id="current-num" class="text-blue-600 text-xl sm:text-2xl">1</span> / <span id="total-num">20</span> 問
+              </span>
+              <span id="stock-id-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                No.1
+              </span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <!-- タイマー表示 -->
+              <div id="timer-badge" class="hidden items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-lg font-extrabold text-sm sm:text-base">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>残り <span id="timer-seconds" class="text-lg">30</span> 秒</span>
+              </div>
+
+              <div class="text-sm sm:text-base font-bold text-slate-600">
+                正解数：<span id="score-display" class="text-emerald-600 text-lg sm:text-xl font-black">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 全体の進捗バー -->
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-300 rounded-full" style="width: 5%"></div>
+          </div>
+
+          <!-- 制限時間カウントダウンバー -->
+          <div id="timer-bar-container" class="hidden w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mt-2">
+            <div id="timer-bar" class="bg-emerald-500 h-full transition-all duration-100 linear rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- 問題文カード -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 sm:p-9">
+          <p id="question-text" class="text-xl sm:text-2xl md:text-[26px] font-bold text-slate-800 leading-relaxed sm:leading-loose">
+            問題文がここに表示されます。
+          </p>
+        </div>
+
+        <!-- 3択ボタン -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+          <button onclick="checkAnswer('比例')" id="btn-比例"
+            class="choice-btn bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group">
+            <span class="text-xl sm:text-2xl font-black text-blue-700 group-hover:scale-105 transition-transform">比例</span>
+            <span class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-0.5 rounded-full">
+              <i>y</i> = <i>ax</i>
+            </span>
+          </button>
+
+          <button onclick="checkAnswer('反比例')" id="btn-反比例"
+            class="choice-btn bg-white hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group">
+            <span class="text-xl sm:text-2xl font-black text-indigo-700 group-hover:scale-105 transition-transform">反比例</span>
+            <span class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-0.5 rounded-full">
+              <i>y</i> = <span class="frac"><span><i>a</i></span><span><i>x</i></span></span>
+            </span>
+          </button>
+
+          <button onclick="checkAnswer('どちらでもない')" id="btn-どちらでもない"
+            class="choice-btn bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group">
+            <span class="text-xl sm:text-2xl font-black text-amber-700 group-hover:scale-105 transition-transform">どちらでもない</span>
+            <span class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-0.5 rounded-full">
+              その他
+            </span>
+          </button>
+        </div>
+
+        <!-- 判定・解説パネル -->
+        <div id="feedback-area" class="hidden animate-slide-up rounded-3xl border-2 p-6 sm:p-8 shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-current/15">
+            <div class="flex items-center gap-3.5">
+              <div id="feedback-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shrink-0">
+                ○
+              </div>
+              <div>
+                <div id="feedback-title" class="text-2xl sm:text-3xl font-black">正解！</div>
+                <div id="feedback-answer-label" class="text-sm sm:text-base font-bold opacity-90 mt-0.5">
+                  正解：【 比例 】
+                </div>
+              </div>
+            </div>
+
+            <!-- yをxの式で表した形 -->
+            <div class="bg-white/95 px-4 py-2.5 rounded-xl border border-slate-200 shadow-xs text-center sm:text-right">
+              <span class="text-xs font-bold text-slate-500 block"><i>y</i> を <i>x</i> の式（関係）で表すと…</span>
+              <span id="formula-text" class="text-lg sm:text-xl font-black text-slate-800"><i>y</i> = 120<i>x</i></span>
+            </div>
+          </div>
+
+          <!-- 見極めのポイント（解説） -->
+          <div class="bg-white/85 rounded-2xl p-4 sm:p-5 border border-slate-200/70">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="bg-slate-800 text-white text-xs font-bold px-2.5 py-0.5 rounded">見極めのポイント</span>
+            </div>
+            <p id="explanation-text" class="text-base sm:text-lg text-slate-800 font-medium leading-relaxed"></p>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button onclick="nextQuestion()" class="w-full sm:w-auto px-8 py-4 bg-slate-800 hover:bg-slate-900 text-white font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+              <span id="next-btn-text">次の問題へ</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 結果画面 ==================== -->
+      <section id="result-screen" class="hidden bg-white rounded-3xl shadow-lg border border-blue-100 p-6 sm:p-10 text-center">
+        <span id="result-mode-info" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-100 text-blue-700 mb-3">
+          結果発表
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+          あなたの成績
+        </h2>
+
+        <div class="my-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+          <div class="flex items-baseline gap-1.5">
+            <span id="final-score" class="text-6xl sm:text-7xl font-black text-blue-600">18</span>
+            <span class="text-xl sm:text-2xl font-bold text-slate-400">/ <span id="final-total">20</span> 問正解</span>
+          </div>
+          <div class="bg-slate-100 px-5 py-2.5 rounded-2xl border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 block">正答率</span>
+            <span id="final-rate" class="text-2xl sm:text-3xl font-black text-slate-800">90%</span>
+          </div>
+        </div>
+
+        <p id="result-message" class="text-base sm:text-lg font-bold text-slate-700 max-w-2xl mx-auto mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          評価メッセージ
+        </p>
+
+        <!-- アクションボタン -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+          <button id="retry-wrong-btn" onclick="startReviewWrong()" class="hidden w-full sm:w-auto px-7 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span>間違えた問題だけ復習する（<span id="wrong-count">0</span>問）</span>
+          </button>
+          <button onclick="resetToStart()" class="w-full sm:w-auto px-7 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition">
+            最初の画面に戻る
+          </button>
+        </div>
+
+        <!-- 20問の振り返り一覧 -->
+        <div class="text-left border-t border-slate-200 pt-6">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-700 mb-4">解答の振り返り一覧</h3>
+          <div id="review-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 確認モーダル -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 text-center">
+      <h3 class="text-lg font-extrabold text-slate-800 mb-2">最初の画面に戻りますか？</h3>
+      <p class="text-sm text-slate-600 mb-6">途中の回答データはリセットされます。</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+          続ける
+        </button>
+        <button onclick="resetToStart()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition">
+          戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center py-4 text-xs text-slate-400">
+    中学1年 数学「比例・反比例」見極めトレーニング教材
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 全50問ストックデータベース
+    // ・【くぎ①】などのタグや番号表記を完全削除し、純粋な文章題のみを収録
+    // ・No.1〜20は同じ題材や同じ答えが前後で連続しないよう間隔を空けて配置
+    // =========================================================================
+    const questionStock = [
+      // --- No.1〜20：「順番通り」コース（同じ題材・答えが連続しないバランス配置） ---
+      {
+        id: 1,
+        question: "1個 120円のパンを <i>x</i> 個買ったときの代金 <i>y</i> 円",
+        answer: "比例",
+        formula: "<i>y</i> = 120<i>x</i>",
+        explanation: "個数が2倍、3倍になれば代金も2倍、3倍になります。0個のときは0円なので、<i>y</i> = (決まった数) × <i>x</i> の形の比例です。"
+      },
+      {
+        id: 2,
+        question: "面積が 24cm<sup>2</sup> の長方形の、縦の長さ <i>x</i> cmと横の長さ <i>y</i> cm",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>24</span><span><i>x</i></span></span>",
+        explanation: "「縦 <i>x</i> × 横 <i>y</i> ＝ 24」と積がいつも一定になるため <i>y</i> = 24/<i>x</i> となり、反比例です。"
+      },
+      {
+        id: 3,
+        question: "長さ 30cm のろうそくに火をつけると1分に 2cm ずつ短くなるとき、<i>x</i> 分後の残りの長さ <i>y</i> cm",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 30 − 2<i>x</i>",
+        explanation: "残りの長さは最初の30cmから燃えた分を引くため <i>y</i> = 30 − 2<i>x</i> となります。後ろに「30 −」がつく一次関数なので、比例でも反比例でもありません。"
+      },
+      {
+        id: 4,
+        question: "1本 4g の同じ種類のくぎを <i>x</i> 本集めたときの、くぎ全体の重さ <i>y</i> g",
+        answer: "比例",
+        formula: "<i>y</i> = 4<i>x</i>",
+        explanation: "くぎが2倍、3倍になると全体の重さも2倍、3倍になります。0本のときは0gなので <i>y</i> = 4<i>x</i> の比例です。"
+      },
+      {
+        id: 5,
+        question: "36個のアメを <i>x</i> 人で同じ数ずつ分けたときの、1人分の個数 <i>y</i> 個",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>36</span><span><i>x</i></span></span>",
+        explanation: "「人数 <i>x</i> × 1人分 <i>y</i> ＝ 36」となるので <i>y</i> = 36/<i>x</i> です。人数が2倍になると1人分は半分になるため反比例です。"
+      },
+      {
+        id: 6,
+        question: "1辺が <i>x</i> cmの正方形の面積 <i>y</i> cm<sup>2</sup>",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = <i>x</i><sup>2</sup>",
+        explanation: "面積は「1辺 × 1辺」なので <i>y</i> = <i>x</i><sup>2</sup> です。1辺が2倍になると面積は4倍になるため比例ではありません。"
+      },
+      {
+        id: 7,
+        question: "時速 4km で <i>x</i> 時間歩いたときに進んだ道のり <i>y</i> km",
+        answer: "比例",
+        formula: "<i>y</i> = 4<i>x</i>",
+        explanation: "「道のり ＝ 速さ × 時間」なので <i>y</i> = 4<i>x</i> です。時間が2倍、3倍になると道のりも2倍、3倍になるため比例です。"
+      },
+      {
+        id: 8,
+        question: "60L 入る空の水そうに、毎分 <i>x</i> L ずつ水を入れるとき、満水になるまでにかかる時間 <i>y</i> 分",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>60</span><span><i>x</i></span></span>",
+        explanation: "「毎分の水量 <i>x</i> × 時間 <i>y</i> ＝ 60L」となるため <i>y</i> = 60/<i>x</i> です。入れる勢いを2倍にすれば時間は半分になるので反比例です。"
+      },
+      {
+        id: 9,
+        question: "全 200ページの本を <i>x</i> ページ読んだときの、残りのページ数 <i>y</i> ページ",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 200 − <i>x</i>",
+        explanation: "読んだ数が増えると残りは減りますが、式は <i>y</i> = 200 − <i>x</i> であり、2倍読んでも残りが半分になるわけではないので反比例ではありません。"
+      },
+      {
+        id: 10,
+        question: "半径が <i>x</i> cmの円の円周の長さ <i>y</i> cm（円周率は π とする）",
+        answer: "比例",
+        formula: "<i>y</i> = 2π<i>x</i>",
+        explanation: "円周は「2 × 円周率 × 半径」なので <i>y</i> = 2π<i>x</i> です。π は決まった数なので、比例定数 2π の比例です。"
+      },
+      {
+        id: 11,
+        question: "同じ種類のくぎが 200g ある。くぎ 1本あたりの重さが <i>x</i> gのときのくぎの本数 <i>y</i> 本",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>200</span><span><i>x</i></span></span>",
+        explanation: "「1本の重さ <i>x</i> × 本数 <i>y</i> ＝ 200g」となるので <i>y</i> = 200/<i>x</i> です。1本が2倍重くなると本数は半分になるため反比例です。"
+      },
+      {
+        id: 12,
+        question: "100円の箱に、1個 80円のケーキを <i>x</i> 個入れて買ったときの合計代金 <i>y</i> 円",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 80<i>x</i> + 100",
+        explanation: "箱代の「+100」がつくため、ケーキが0個でも100円かかります。<i>x</i>=0 のとき <i>y</i>=0 にならないので比例ではありません。"
+      },
+      {
+        id: 13,
+        question: "1分に 2cm ずつ短くなるろうそくに火をつけたとき、<i>x</i> 分間で燃えた長さ <i>y</i> cm",
+        answer: "比例",
+        formula: "<i>y</i> = 2<i>x</i>",
+        explanation: "「残りの長さ」ではなく「燃えた長さ」なので、時間が2倍、3倍になると燃えた長さも2倍、3倍になります。0分のときは0cmなので比例です。"
+      },
+      {
+        id: 14,
+        question: "12km の道のりを時速 <i>x</i> kmで進んだときにかかる時間 <i>y</i> 時間",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>12</span><span><i>x</i></span></span>",
+        explanation: "「時間 ＝ 道のり ÷ 速さ」なので <i>y</i> = 12/<i>x</i> です。速さが2倍になると時間は半分になるため反比例です。"
+      },
+      {
+        id: 15,
+        question: "周の長さが 20cm の長方形の、縦の長さ <i>x</i> cmと横の長さ <i>y</i> cm",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 10 − <i>x</i>",
+        explanation: "周の長さが20cmなので「縦 ＋ 横 ＝ 10cm」です。よって <i>y</i> = 10 − <i>x</i> となり、減りはしますが反比例ではありません。"
+      },
+      {
+        id: 16,
+        question: "1辺が <i>x</i> cmの正方形の周の長さ <i>y</i> cm",
+        answer: "比例",
+        formula: "<i>y</i> = 4<i>x</i>",
+        explanation: "正方形には同じ長さの辺が4本あるので、周の長さは <i>y</i> = 4<i>x</i> です。1辺が2倍になれば周も2倍になるため比例です。"
+      },
+      {
+        id: 17,
+        question: "歯数が 30 の歯車Aが 4 回転するとき、かみ合っている歯数 <i>x</i> の歯車Bの回転数 <i>y</i> 回転",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>120</span><span><i>x</i></span></span>",
+        explanation: "かみ合う歯の数は等しいので「<i>x</i> × <i>y</i> ＝ 30 × 4 ＝ 120」となります。よって <i>y</i> = 120/<i>x</i> で反比例です。"
+      },
+      {
+        id: 18,
+        question: "すでに 10L の水が入っている水そうに、毎分 4L ずつ水を入れるとき、<i>x</i> 分後の水の量 <i>y</i> L",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 4<i>x</i> + 10",
+        explanation: "最初から入っていた「+10」が後ろにつくため <i>y</i> = 4<i>x</i> + 10 となります。0分のときに10Lあるので比例ではありません。"
+      },
+      {
+        id: 19,
+        question: "底辺が 8cm、高さが <i>x</i> cmの三角形の面積 <i>y</i> cm<sup>2</sup>",
+        answer: "比例",
+        formula: "<i>y</i> = 4<i>x</i>",
+        explanation: "三角形の面積は「8 × <i>x</i> ÷ 2 ＝ 4<i>x</i>」となり、<i>y</i> = 4<i>x</i> の比例です。"
+      },
+      {
+        id: 20,
+        question: "1000円を持って買い物に行き、1個 <i>x</i> 円の消しゴムを <i>y</i> 個買ったとき、ちょうど1000円を使い切った",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>1000</span><span><i>x</i></span></span>",
+        explanation: "「単価 <i>x</i> × 個数 <i>y</i> ＝ 1000円」となるので、<i>y</i> = 1000/<i>x</i> です。値段が2倍になれば買える個数は半分になるため反比例です。"
+      },
+
+      // --- No.21〜50：同題材の別パターン・ひっかけ問題ストック ---
+      {
+        id: 21,
+        question: "重さ 150g の箱に、1本 5g のくぎを <i>x</i> 本入れたときの全体の重さ <i>y</i> g",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 5<i>x</i> + 150",
+        explanation: "くぎの重さ 5<i>x</i> に箱の重さ「+150」が加わるため <i>y</i> = 5<i>x</i> + 150 となり、比例ではありません。"
+      },
+      {
+        id: 22,
+        question: "縦の長さが 5cm で、横の長さが <i>x</i> cmの長方形の面積 <i>y</i> cm<sup>2</sup>",
+        answer: "比例",
+        formula: "<i>y</i> = 5<i>x</i>",
+        explanation: "長方形の面積は「縦 × 横」なので <i>y</i> = 5<i>x</i> です。横が2倍、3倍になれば面積も2倍、3倍になるため比例です。"
+      },
+      {
+        id: 23,
+        question: "面積が 30cm<sup>2</sup> の三角形の、底辺の長さ <i>x</i> cmと高さ <i>y</i> cm",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>60</span><span><i>x</i></span></span>",
+        explanation: "「底辺 × 高さ ÷ 2 ＝ 30」より「<i>x</i> × <i>y</i> ＝ 60」となるため、<i>y</i> = 60/<i>x</i> の反比例です。"
+      },
+      {
+        id: 24,
+        question: "1辺が <i>x</i> cmの正三角形の周の長さ <i>y</i> cm",
+        answer: "比例",
+        formula: "<i>y</i> = 3<i>x</i>",
+        explanation: "正三角形の周の長さは「1辺 × 3」なので <i>y</i> = 3<i>x</i> となり、比例です。"
+      },
+      {
+        id: 25,
+        question: "空の水そうに、毎分 4L ずつ水を入れるとき、<i>x</i> 分後の水の量 <i>y</i> L",
+        answer: "比例",
+        formula: "<i>y</i> = 4<i>x</i>",
+        explanation: "最初は空（0L）なので、時間が2倍、3倍になると水の量も2倍、3倍になります。式は <i>y</i> = 4<i>x</i> で比例です。"
+      },
+      {
+        id: 26,
+        question: "クラスの生徒 <i>x</i> 人に、1人あたり 3個ずつアメを配るときに必要なアメの総数 <i>y</i> 個",
+        answer: "比例",
+        formula: "<i>y</i> = 3<i>x</i>",
+        explanation: "必要な総数は「3 × 人数」なので <i>y</i> = 3<i>x</i> です。人数が2倍、3倍になればアメも2倍、3倍必要なので比例です。"
+      },
+      {
+        id: 27,
+        question: "初乗り運賃 500円で、その後 1km 走るごとに 100円ずつ加算されるタクシーに <i>x</i> km乗ったときの料金 <i>y</i> 円",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 100<i>x</i> + 500",
+        explanation: "最初の「+500」があるため <i>y</i> = 100<i>x</i> + 500 となり、比例ではありません。"
+      },
+      {
+        id: 28,
+        question: "半径が <i>x</i> cmの円の面積 <i>y</i> cm<sup>2</sup>（円周率は π とする）",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = π<i>x</i><sup>2</sup>",
+        explanation: "円の面積は <i>y</i> = π<i>x</i><sup>2</sup> となり、<i>x</i> が2乗されています。半径が2倍になると面積は4倍になるため比例ではありません。"
+      },
+      {
+        id: 29,
+        question: "歯数が 20 の歯車が <i>x</i> 回転するとき、かみ合った歯の延べ数 <i>y</i> 歯",
+        answer: "比例",
+        formula: "<i>y</i> = 20<i>x</i>",
+        explanation: "1回転で20歯ずつ進むので、<i>x</i> 回転で進む歯の数は <i>y</i> = 20<i>x</i> となり比例です。"
+      },
+      {
+        id: 30,
+        question: "100%充電されたスマホが、1時間使うごとに 8% ずつ電池が減るとき、<i>x</i> 時間後の電池残量 <i>y</i> %",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 100 − 8<i>x</i>",
+        explanation: "100%から減っていくため <i>y</i> = 100 − 8<i>x</i> となります。一次関数なので比例でも反比例でもありません。"
+      },
+      {
+        id: 31,
+        question: "ある中学生の年齢 <i>x</i> 歳と、そのときの身長 <i>y</i> cm",
+        answer: "どちらでもない",
+        formula: "式で表せない",
+        explanation: "年齢が2倍になっても身長は2倍にならず、決まった計算式で表すことができないため、比例でも反比例でもありません。"
+      },
+      {
+        id: 32,
+        question: "1辺が <i>x</i> cmの立方体の、すべての辺の長さの合計 <i>y</i> cm",
+        answer: "比例",
+        formula: "<i>y</i> = 12<i>x</i>",
+        explanation: "立方体には同じ長さの辺が12本あるので、合計は <i>y</i> = 12<i>x</i> となり比例です。"
+      },
+      {
+        id: 33,
+        question: "1辺が <i>x</i> cmの立方体の体積 <i>y</i> cm<sup>3</sup>",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = <i>x</i><sup>3</sup>",
+        explanation: "立方体の体積は「1辺 × 1辺 × 1辺」なので <i>y</i> = <i>x</i><sup>3</sup>（3乗）となり、比例ではありません。"
+      },
+      {
+        id: 34,
+        question: "底面積が <i>x</i> cm<sup>2</sup>、高さが <i>y</i> cmで、体積が 100cm<sup>3</sup> の直方体",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>100</span><span><i>x</i></span></span>",
+        explanation: "「底面積 <i>x</i> × 高さ <i>y</i> ＝ 100」となるので <i>y</i> = 100/<i>x</i> です。底面積が2倍になると高さは半分になるため反比例です。"
+      },
+      {
+        id: 35,
+        question: "毎日 15ページずつ本を読むとき、<i>x</i> 日間で読んだ合計ページ数 <i>y</i> ページ",
+        answer: "比例",
+        formula: "<i>y</i> = 15<i>x</i>",
+        explanation: "日数が2倍、3倍になれば読んだページ数も2倍、3倍になるため <i>y</i> = 15<i>x</i> の比例です。"
+      },
+      {
+        id: 36,
+        question: "300ページの本を毎日 <i>x</i> ページずつ読むとき、読み終わるまでにかかる日数 <i>y</i> 日",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>300</span><span><i>x</i></span></span>",
+        explanation: "「1日のページ数 <i>x</i> × 日数 <i>y</i> ＝ 300」となるため <i>y</i> = 300/<i>x</i> の反比例です。"
+      },
+      {
+        id: 37,
+        question: "重さ 180g の針金を 1m あたり <i>x</i> gの割合で作ったとき、できる針金の長さ <i>y</i> m",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>180</span><span><i>x</i></span></span>",
+        explanation: "「1mの重さ <i>x</i> × 長さ <i>y</i> ＝ 180g」となるため <i>y</i> = 180/<i>x</i> の反比例です。"
+      },
+      {
+        id: 38,
+        question: "1m あたり 25g の針金が <i>x</i> mあるときの重さ <i>y</i> g",
+        answer: "比例",
+        formula: "<i>y</i> = 25<i>x</i>",
+        explanation: "長さが2倍、3倍になると重さも2倍、3倍になるため <i>y</i> = 25<i>x</i> の比例です。"
+      },
+      {
+        id: 39,
+        question: "時計の長針が <i>x</i> 分間に回転する角度 <i>y</i> 度",
+        answer: "比例",
+        formula: "<i>y</i> = 6<i>x</i>",
+        explanation: "長針は60分で360度（1分で6度）回転するので <i>y</i> = 6<i>x</i> です。時間が2倍になれば角度も2倍になるため比例です。"
+      },
+      {
+        id: 40,
+        question: "<i>x</i> 角形の内角の和 <i>y</i> 度",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 180(<i>x</i> − 2)",
+        explanation: "多角形の内角の和は <i>y</i> = 180<i>x</i> − 360 です。後ろに「− 360」がつくため比例ではありません。"
+      },
+      {
+        id: 41,
+        question: "1分間に 40枚印刷できるコピー機で、<i>x</i> 分間印刷したときの枚数 <i>y</i> 枚",
+        answer: "比例",
+        formula: "<i>y</i> = 40<i>x</i>",
+        explanation: "時間が2倍、3倍になれば印刷枚数も2倍、3倍になるので <i>y</i> = 40<i>x</i> の比例です。"
+      },
+      {
+        id: 42,
+        question: "800枚の資料を印刷するとき、1分間に <i>x</i> 枚印刷できるコピー機を使うとかかる時間 <i>y</i> 分",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>800</span><span><i>x</i></span></span>",
+        explanation: "「1分の枚数 <i>x</i> × 時間 <i>y</i> ＝ 800枚」となるため <i>y</i> = 800/<i>x</i> の反比例です。"
+      },
+      {
+        id: 43,
+        question: "満水で 80L 入る水そうから、毎分 5L ずつ水を抜くとき、<i>x</i> 分後に水そうに残っている水の量 <i>y</i> L",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 80 − 5<i>x</i>",
+        explanation: "80Lから減っていく式 <i>y</i> = 80 − 5<i>x</i> になるため、比例でも反比例でもありません。"
+      },
+      {
+        id: 44,
+        question: "1000円札を出して、<i>x</i> 円の商品を買ったときのおつり <i>y</i> 円",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 1000 − <i>x</i>",
+        explanation: "おつりは <i>y</i> = 1000 − <i>x</i> で表されるため、比例でも反比例でもありません。"
+      },
+      {
+        id: 45,
+        question: "地上から高さが 100m 上がるごとに気温が 0.6℃ ずつ下がるとき、地上から <i>x</i> m上がったときの気温の下がり幅 <i>y</i> ℃",
+        answer: "比例",
+        formula: "<i>y</i> = 0.006<i>x</i>",
+        explanation: "現在の気温ではなく「下がり幅（どれだけ下がったか）」なので、高さが2倍になれば下がり幅も2倍になり比例です。"
+      },
+      {
+        id: 46,
+        question: "地上の気温が 20℃ で、高さが 100m 上がるごとに気温が 0.6℃ ずつ下がるとき、地上から <i>x</i> m上がった場所の気温 <i>y</i> ℃",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 20 − 0.006<i>x</i>",
+        explanation: "地上の気温20℃から引く式 <i>y</i> = 20 − 0.006<i>x</i> になるため、比例でも反比例でもありません。"
+      },
+      {
+        id: 47,
+        question: "全長 1600m のリレーを <i>x</i> 人で同じ距離ずつ走るとき、1人あたりが走る距離 <i>y</i> m",
+        answer: "反比例",
+        formula: "<i>y</i> = <span class='frac'><span>1600</span><span><i>x</i></span></span>",
+        explanation: "「人数 <i>x</i> × 1人の距離 <i>y</i> ＝ 1600m」となるので <i>y</i> = 1600/<i>x</i> の反比例です。"
+      },
+      {
+        id: 48,
+        question: "1人あたり 200m ずつ走るリレーで、<i>x</i> 人が走ったときの合計距離 <i>y</i> m",
+        answer: "比例",
+        formula: "<i>y</i> = 200<i>x</i>",
+        explanation: "人数が2倍、3倍になれば合計距離も2倍、3倍になるため <i>y</i> = 200<i>x</i> の比例です。"
+      },
+      {
+        id: 49,
+        question: "自然の長さが 10cm のばねに、10g のおもりを吊るすたびに 2cm ずつのびるとき、<i>x</i> gのおもりを吊るしたときののびた長さ <i>y</i> cm",
+        answer: "比例",
+        formula: "<i>y</i> = 0.2<i>x</i>",
+        explanation: "ばねの「全体の長さ」ではなく「のびた長さ」なので、おもりが2倍になればのびも2倍になり <i>y</i> = 0.2<i>x</i> の比例です。"
+      },
+      {
+        id: 50,
+        question: "自然の長さが 10cm のばねに、10g のおもりを吊るすたびに 2cm ずつのびるとき、<i>x</i> gのおもりを吊るしたときのばね全体の長さ <i>y</i> cm",
+        answer: "どちらでもない",
+        formula: "<i>y</i> = 0.2<i>x</i> + 10",
+        explanation: "元の長さ10cmが足されるため <i>y</i> = 0.2<i>x</i> + 10 となり、0gのとき10cmなので比例ではありません。"
+      }
+    ];
+
+    // =========================================================================
+    // 状態管理変数
+    // =========================================================================
+    let selectedMode = 'order'; // 'order' | 'random'
+    let selectedTimeLimit = 0;  // 0 (制限なし) | 30 | 20
+    let currentQuizList = [];
+    let currentIndex = 0;
+    let score = 0;
+    let userHistory = [];
+    let isAnswered = false;
+    let timerInterval = null;
+    let remainingTime = 0;
+    let isReviewMode = false;
+
+    // =========================================================================
+    // スタート画面の設定選択ロジック
+    // =========================================================================
+    function selectMode(mode) {
+      selectedMode = mode;
+      const orderBtn = document.getElementById('opt-mode-order');
+      const randomBtn = document.getElementById('opt-mode-random');
+
+      if (mode === 'order') {
+        orderBtn.className = 'p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-blue-50 border-blue-600 text-blue-900 shadow-xs';
+        orderBtn.querySelector('.check-mark').classList.remove('hidden');
+        randomBtn.className = 'p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-slate-200 text-slate-700 hover:border-blue-300';
+        randomBtn.querySelector('.check-mark').classList.add('hidden');
+      } else {
+        randomBtn.className = 'p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-blue-50 border-blue-600 text-blue-900 shadow-xs';
+        randomBtn.querySelector('.check-mark').classList.remove('hidden');
+        orderBtn.className = 'p-3.5 rounded-xl border-2 text-left transition flex items-center justify-between bg-white border-slate-200 text-slate-700 hover:border-blue-300';
+        orderBtn.querySelector('.check-mark').classList.add('hidden');
+      }
+    }
+
+    function selectTime(seconds) {
+      selectedTimeLimit = seconds;
+      [0, 30, 20].forEach(sec => {
+        const btn = document.getElementById(`opt-time-${sec}`);
+        if (sec === seconds) {
+          btn.className = 'p-3 rounded-xl border-2 text-center transition bg-blue-50 border-blue-600 text-blue-900 font-extrabold text-sm sm:text-base shadow-xs';
+        } else {
+          btn.className = 'p-3 rounded-xl border-2 text-center transition bg-white border-slate-200 text-slate-700 hover:border-blue-300 font-extrabold text-sm sm:text-base';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 画面遷移・クイズ初期化
+    // =========================================================================
+    function showScreen(screenId) {
+      ['start-screen', 'quiz-screen', 'result-screen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const homeBtn = document.getElementById('home-btn');
+      if (screenId === 'start-screen') {
+        homeBtn.classList.add('hidden');
+      } else {
+        homeBtn.classList.remove('hidden');
+      }
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      isReviewMode = false;
+      if (selectedMode === 'order') {
+        // No.1〜20を順番通りに出題
+        currentQuizList = questionStock.slice(0, 20);
+      } else {
+        // 全50問からランダムに20問を抽出
+        currentQuizList = shuffleArray(questionStock).slice(0, 20);
+      }
+
+      currentIndex = 0;
+      score = 0;
+      userHistory = [];
+      document.getElementById('total-num').textContent = currentQuizList.length;
+
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function startReviewWrong() {
+      const wrongQuestions = userHistory
+        .filter(item => !item.isCorrect)
+        .map(item => item.question);
+
+      if (wrongQuestions.length === 0) return;
+
+      isReviewMode = true;
+      currentQuizList = wrongQuestions;
+      currentIndex = 0;
+      score = 0;
+      userHistory = [];
+      document.getElementById('total-num').textContent = currentQuizList.length;
+
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // 問題描画＆タイマー制御
+    // =========================================================================
+    function clearQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      clearQuestionTimer();
+      const timerBadge = document.getElementById('timer-badge');
+      const timerBarContainer = document.getElementById('timer-bar-container');
+      const timerBar = document.getElementById('timer-bar');
+      const timerSecondsEl = document.getElementById('timer-seconds');
+
+      if (selectedTimeLimit === 0) {
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('flex');
+        timerBarContainer.classList.add('hidden');
+        return;
+      }
+
+      timerBadge.classList.remove('hidden');
+      timerBadge.classList.add('flex');
+      timerBarContainer.classList.remove('hidden');
+
+      remainingTime = selectedTimeLimit;
+      const totalMs = selectedTimeLimit * 1000;
+      const startTime = Date.now();
+
+      timerSecondsEl.textContent = remainingTime;
+      timerBadge.className = 'flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-lg font-extrabold text-sm sm:text-base';
+      timerBar.className = 'bg-emerald-500 h-full rounded-full';
+      timerBar.style.width = '100%';
+
+      timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const leftMs = Math.max(0, totalMs - elapsed);
+        const leftSec = Math.ceil(leftMs / 1000);
+        const percent = (leftMs / totalMs) * 100;
+
+        timerSecondsEl.textContent = leftSec;
+        timerBar.style.width = `${percent}%`;
+
+        // 残り5秒以下で警告色に変更
+        if (leftSec <= 5) {
+          timerBadge.className = 'flex items-center gap-1.5 bg-rose-100 border border-rose-300 text-rose-700 px-3 py-1 rounded-lg font-extrabold text-sm sm:text-base animate-pulse';
+          timerBar.className = 'bg-rose-500 h-full rounded-full';
+        } else if (leftSec <= 10) {
+          timerBar.className = 'bg-amber-500 h-full rounded-full';
+        }
+
+        if (leftMs <= 0) {
+          clearQuestionTimer();
+          handleTimeUp();
+        }
+      }, 100);
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      const q = currentQuizList[currentIndex];
+
+      document.getElementById('current-num').textContent = currentIndex + 1;
+      document.getElementById('stock-id-badge').textContent = `No.${q.id}`;
+      document.getElementById('score-display').textContent = score;
+
+      const progressPercent = (currentIndex / currentQuizList.length) * 100;
+      document.getElementById('progress-bar').style.width = `${Math.max(4, progressPercent)}%`;
+
+      document.getElementById('question-text').innerHTML = q.question;
+      document.getElementById('feedback-area').classList.add('hidden');
+
+      // ボタンのリセット
+      const btnConfigs = [
+        { id: 'btn-比例', cls: 'choice-btn bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group' },
+        { id: 'btn-反比例', cls: 'choice-btn bg-white hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group' },
+        { id: 'btn-どちらでもない', cls: 'choice-btn bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 group' }
+      ];
+
+      btnConfigs.forEach(cfg => {
+        const btn = document.getElementById(cfg.id);
+        btn.disabled = false;
+        btn.className = cfg.cls;
+      });
+
+      startQuestionTimer();
+    }
+
+    // =========================================================================
+    // 回答判定・時間切れ処理
+    // =========================================================================
+    function handleTimeUp() {
+      if (isAnswered) return;
+      evaluateAnswer(null, true);
+    }
+
+    function checkAnswer(selectedAnswer) {
+      if (isAnswered) return;
+      clearQuestionTimer();
+      evaluateAnswer(selectedAnswer, false);
+    }
+
+    function evaluateAnswer(selectedAnswer, isTimeUp) {
+      isAnswered = true;
+      const q = currentQuizList[currentIndex];
+      const isCorrect = !isTimeUp && (selectedAnswer === q.answer);
+
+      if (isCorrect) {
+        score++;
+        document.getElementById('score-display').textContent = score;
+      }
+
+      userHistory.push({
+        question: q,
+        userAnswer: isTimeUp ? '時間切れ' : selectedAnswer,
+        isCorrect: isCorrect
+      });
+
+      const progressPercent = ((currentIndex + 1) / currentQuizList.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // ボタンの見た目更新
+      ['比例', '反比例', 'どちらでもない'].forEach(choice => {
+        const btn = document.getElementById(`btn-${choice}`);
+        btn.disabled = true;
+
+        if (choice === q.answer) {
+          btn.className = 'choice-btn bg-emerald-50 border-4 border-emerald-500 rounded-2xl p-4 sm:p-6 shadow-md flex flex-col items-center justify-center gap-1.5 ring-2 ring-emerald-200';
+        } else if (choice === selectedAnswer && !isCorrect) {
+          btn.className = 'choice-btn bg-rose-50 border-4 border-rose-500 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center gap-1.5 opacity-90';
+        } else {
+          btn.className = 'choice-btn bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center gap-1.5 opacity-45';
+        }
+      });
+
+      // フィードバックエリアの更新
+      const feedbackArea = document.getElementById('feedback-area');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+
+      if (isCorrect) {
+        feedbackArea.className = 'animate-slide-up rounded-3xl border-2 border-emerald-300 bg-emerald-50/95 p-6 sm:p-8 shadow-md text-emerald-950';
+        feedbackIcon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white bg-emerald-500 shrink-0 shadow-sm';
+        feedbackIcon.textContent = '○';
+        feedbackTitle.textContent = '正解！';
+        feedbackTitle.className = 'text-2xl sm:text-3xl font-black text-emerald-700';
+      } else if (isTimeUp) {
+        feedbackArea.className = 'animate-slide-up rounded-3xl border-2 border-amber-300 bg-amber-50/95 p-6 sm:p-8 shadow-md text-amber-950';
+        feedbackIcon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-black text-white bg-amber-500 shrink-0 shadow-sm';
+        feedbackIcon.textContent = '！';
+        feedbackTitle.textContent = '時間切れ！';
+        feedbackTitle.className = 'text-2xl sm:text-3xl font-black text-amber-700';
+      } else {
+        feedbackArea.className = 'animate-slide-up rounded-3xl border-2 border-rose-300 bg-rose-50/95 p-6 sm:p-8 shadow-md text-rose-950';
+        feedbackIcon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white bg-rose-500 shrink-0 shadow-sm';
+        feedbackIcon.textContent = '×';
+        feedbackTitle.textContent = '不正解...';
+        feedbackTitle.className = 'text-2xl sm:text-3xl font-black text-rose-700';
+      }
+
+      document.getElementById('feedback-answer-label').textContent = `正解：【 ${q.answer} 】`;
+      document.getElementById('formula-text').innerHTML = q.formula;
+      document.getElementById('explanation-text').innerHTML = q.explanation;
+
+      document.getElementById('next-btn-text').textContent =
+        (currentIndex + 1 >= currentQuizList.length) ? '結果を見る' : '次の問題へ';
+
+      feedbackArea.classList.remove('hidden');
+
+      setTimeout(() => {
+        feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuizList.length) {
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResults();
+      }
+    }
+
+    // =========================================================================
+    // 結果画面表示
+    // =========================================================================
+    function showResults() {
+      clearQuestionTimer();
+      showScreen('result-screen');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const total = currentQuizList.length;
+      const ratePercent = Math.round((score / total) * 100);
+
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-total').textContent = total;
+      document.getElementById('final-rate').textContent = `${ratePercent}%`;
+
+      const modeText = isReviewMode
+        ? '苦手復習モード'
+        : `${selectedMode === 'order' ? '順番通り（No.1〜20）' : 'ランダム20問'} ／ ${selectedTimeLimit === 0 ? '制限なし' : `1問${selectedTimeLimit}秒`}`;
+      document.getElementById('result-mode-info').textContent = modeText;
+
+      const msgEl = document.getElementById('result-message');
+      if (ratePercent === 100) {
+        msgEl.textContent = 'パーフェクト！単語に惑わされず、xとyの式・関係を完璧に見抜けています！';
+        msgEl.className = 'text-base sm:text-lg font-bold text-emerald-800 max-w-2xl mx-auto mb-8 bg-emerald-50 p-4 rounded-2xl border border-emerald-200';
+      } else if (ratePercent >= 80) {
+        msgEl.textContent = '素晴らしい成績です！間違えた問題を下のリストで確認して完璧を目指そう！';
+        msgEl.className = 'text-base sm:text-lg font-bold text-blue-800 max-w-2xl mx-auto mb-8 bg-blue-50 p-4 rounded-2xl border border-blue-200';
+      } else if (ratePercent >= 50) {
+        msgEl.textContent = 'いい調子！同じ場面でも「何をx、何をyにするか」で式が変わる問題に注意して復習しよう！';
+        msgEl.className = 'text-base sm:text-lg font-bold text-slate-700 max-w-2xl mx-auto mb-8 bg-slate-50 p-4 rounded-2xl border border-slate-200';
+      } else {
+        msgEl.textContent = 'まずは「制限なし」モードで、yをxの式で表すことを意識しながらじっくり解いてみよう！';
+        msgEl.className = 'text-base sm:text-lg font-bold text-amber-800 max-w-2xl mx-auto mb-8 bg-amber-50 p-4 rounded-2xl border border-amber-200';
+      }
+
+      const wrongCount = total - score;
+      const retryBtn = document.getElementById('retry-wrong-btn');
+      if (wrongCount > 0) {
+        document.getElementById('wrong-count').textContent = wrongCount;
+        retryBtn.classList.remove('hidden');
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      // 振り返りリスト描画
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      userHistory.forEach((item, idx) => {
+        const q = item.question;
+        const row = document.createElement('div');
+        row.className = `p-4 rounded-2xl border ${
+          item.isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/50 border-rose-200'
+        }`;
+
+        const badge = item.isCorrect
+          ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-black shrink-0">○</span>`
+          : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black shrink-0">×</span>`;
+
+        row.innerHTML = `
+          <div class="flex items-start gap-2.5 mb-2">
+            ${badge}
+            <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+              <span class="text-xs font-extrabold text-slate-400 mr-1.5">[第${idx + 1}問 / No.${q.id}]</span>${q.question}
+            </div>
+          </div>
+          <div class="pl-8 flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-md ${item.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              あなたの回答：${item.userAnswer}
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+              正解：${q.answer}
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+              式：${q.formula}
+            </span>
+          </div>
+        `;
+        reviewList.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // モーダル制御
+    // =========================================================================
+    function confirmReturnStart() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function resetToStart() {
+      clearQuestionTimer();
+      closeConfirmModal();
+      showScreen('start-screen');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
